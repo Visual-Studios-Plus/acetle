@@ -1,0 +1,209 @@
+@import "tailwindcss";
+
+@theme {
+  --color-blue: #0042e2;
+  --color-blue-dark: #0033b0;
+  --color-orange: #ff5c05;
+  --color-ink: #0b1020;
+  --color-ink-2: #283049;
+  --color-mist: #eef1f8;
+  --color-sky: #bfd0ff;
+  --color-peach: #ffd6bf;
+  --color-slate: #5a6378;
+  --font-sans: var(--font-rethink), Arial, sans-serif;
+}
+
+/* One design unit. The heroes are drawn on a 1600 x 900 sheet that scales to fit. */
+:root {
+  --u: min(100vw / 1600, 100svh / 900);
+}
+
+html {
+  background: var(--color-mist);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 4px solid currentColor;
+  outline-offset: 4px;
+}
+
+::selection {
+  background: var(--color-orange);
+  color: var(--color-ink);
+}
+
+@layer components {
+  .stage {
+    position: relative;
+  }
+  @media (min-width: 1024px) {
+    /* Inside a stage, every Tailwind spacing number is a design pixel. */
+    .stage {
+      --spacing: var(--u);
+      width: calc(var(--u) * 1600);
+      height: calc(var(--u) * 900);
+      margin-inline: auto;
+    }
+  }
+
+  .big {
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 0.9;
+    white-space: nowrap;
+  }
+
+  .title {
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+    text-wrap: balance;
+    font-size: clamp(2.75rem, 6.5vw, 6.5rem);
+  }
+
+  .lead {
+    font-size: clamp(1.125rem, calc(var(--u) * 26), 2rem);
+    line-height: 1.35;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65em;
+    height: clamp(3.25rem, calc(var(--u) * 64), 5rem);
+    padding-inline: 1.45em;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    font-weight: 700;
+    font-size: clamp(1.0625rem, calc(var(--u) * 22), 1.625rem);
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 120ms, color 120ms;
+  }
+  .btn svg {
+    width: 1em;
+    transition: transform 120ms ease-out;
+  }
+  .btn:hover svg {
+    transform: translate(4px, -4px);
+  }
+  .btn-blue {
+    background: var(--color-blue);
+    color: #fff;
+  }
+  .btn-blue:hover {
+    background: var(--color-blue-dark);
+  }
+  .btn-orange {
+    background: var(--color-orange);
+    color: var(--color-ink);
+  }
+  .btn-orange:hover {
+    background: #ff7a33;
+  }
+  .btn-ink {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .btn-ink:hover {
+    background: var(--color-ink-2);
+  }
+  .btn-line {
+    border-color: currentColor;
+  }
+  .btn-line:hover {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: #fff;
+  }
+  .btn-orange:focus-visible,
+  .btn-blue:focus-visible,
+  .btn-ink:focus-visible {
+    outline-color: var(--focus, var(--color-ink));
+  }
+
+  /* The blanks in the enquiry sentence */
+  .blank {
+    field-sizing: content;
+    min-width: 2.6em;
+    max-width: 100%;
+    background: #fff;
+    color: var(--color-blue);
+    border-radius: 0.3em;
+    padding: 0 0.32em 0.08em;
+    line-height: 1.2;
+    letter-spacing: inherit;
+    font-weight: inherit;
+    border: 0.05em solid transparent;
+    appearance: none;
+  }
+  .blank::placeholder {
+    color: var(--color-slate);
+    opacity: 1;
+  }
+  select.blank {
+    cursor: pointer;
+    padding-right: 1.15em;
+    background: #fff
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230042E2' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      no-repeat right 0.28em center / 0.62em;
+  }
+  select.blank option {
+    font-size: 1.125rem;
+    letter-spacing: 0;
+    color: var(--color-ink);
+  }
+  .blank[aria-invalid="true"] {
+    background-color: var(--color-peach);
+    border-color: var(--color-orange);
+    color: var(--color-ink);
+  }
+
+  .no-bar {
+    scrollbar-width: none;
+  }
+  .no-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  dialog {
+    max-width: none;
+    max-height: none;
+    margin: 0;
+  }
+  dialog::backdrop {
+    background: transparent;
+  }
+}
+
+/* Parts that animate in wait hidden, but only if scripts run and motion is wanted.
+   If the script never arrives, they show by themselves after 4 seconds. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-intro] {
+    visibility: hidden;
+    animation: show 0s 4s forwards;
+  }
+}
+@keyframes show {
+  to {
+    visibility: visible;
+  }
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}

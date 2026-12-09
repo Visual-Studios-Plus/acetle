@@ -106,18 +106,18 @@ export function HeroHome() {
           </div>
         </div>
 
-        <div className="mt-6 flex items-end justify-between gap-6 lg:contents">
-          <p data-intro data-foot className="lead max-w-[26ch] lg:absolute lg:bottom-58 lg:left-92 lg:w-600 lg:max-w-none">
+        <div className="mt-6 lg:contents">
+          <p data-intro data-foot className="lead relative z-10 max-w-[52vw] md:max-w-[44vw] lg:absolute lg:bottom-58 lg:left-92 lg:w-600 lg:max-w-none">
             We design and build websites for businesses that want more calls, bookings and orders.
           </p>
-          <div data-roll className="shrink-0 lg:absolute lg:left-1261 lg:top-569">
+          <div data-roll className="absolute -bottom-[19vw] -right-[24vw] md:-bottom-[16vw] md:-right-[12vw] lg:bottom-auto lg:left-1261 lg:right-auto lg:top-569">
             <div data-intro data-drop>
-              <Dot lookAt="[data-main-cta]" className="w-[27vw] max-w-44 text-blue lg:w-132 lg:max-w-none" />
+              <Dot lookAt="[data-main-cta]" className="w-[84vw] text-blue md:w-[58vw] lg:w-132" />
             </div>
           </div>
         </div>
 
-        <div className="mt-8 flex gap-4 lg:absolute lg:bottom-58 lg:right-84 lg:mt-0 lg:gap-16">
+        <div className="relative z-10 mt-8 flex gap-4 lg:absolute lg:bottom-58 lg:right-84 lg:mt-0 lg:gap-16">
           <span data-intro data-foot>
             <HashLink href="#work" className="btn btn-line">See our work</HashLink>
           </span>

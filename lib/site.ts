@@ -9,6 +9,8 @@ export type Project = {
   name: string;
   line: string;
   image: string;
+  /** The live website. */
+  url: string;
   /** Background behind the picture when the project is open. */
   ground: string;
   /** Shows a "Concept" label. Set to false once this is real client work. */
@@ -16,12 +18,21 @@ export type Project = {
 };
 
 export const projects: Project[] = [
-  { id: "lagoon", name: "Lagoon House", line: "Website and room bookings for a small hotel", image: "/work/lagoon.png", ground: "#0A4C5E", concept: true },
-  { id: "haul", name: "Haul", line: "Website and online quotes for a removals company", image: "/work/haul.png", ground: "#E8372C", concept: true },
-  { id: "north", name: "Northline", line: "Portfolio site for an architecture studio", image: "/work/north.png", ground: "#E4E6E8", concept: true },
-  { id: "crumb", name: "Crumb", line: "Online shop with same-day orders for a bakery", image: "/work/crumb.png", ground: "#FFC53A", concept: true },
-  { id: "molar", name: "molar", line: "Website and appointment booking for a dentist", image: "/work/molar.png", ground: "#BFEDE4", concept: true },
-  { id: "field", name: "fieldhouse", line: "Website and class sign-up for a local gym", image: "/work/field.png", ground: "#14151A", concept: true },
+  { id: "swarna", name: "Swarna & Sons", line: "Heritage e-commerce website for a Sri Lankan craft house", image: "/work/live/swarna-desk.png", url: "https://swarnaandsons.vercel.app/", ground: "#0B1020", concept: false },
+  { id: "tizam", name: "Tizam", line: "Fine jewellery website with a 43-piece lookbook", image: "/work/live/tizam-desk.png", url: "https://tizam.vercel.app/", ground: "#0B1020", concept: false },
+  { id: "frontpage", name: "FRONT PAGE", line: "Independent news platform from Malé", image: "/work/live/frontpage-desk.png", url: "https://front-page-male.vercel.app/home", ground: "#0B1020", concept: false },
+  { id: "sobako", name: "Sobako", line: "Online pantry for traditional Sri Lankan staples", image: "/work/live/sobako-desk.png", url: "https://sobako-one.vercel.app/", ground: "#0B1020", concept: false },
+  { id: "zoomx", name: "ZOOM X", line: "Product storefront for a home-care range", image: "/work/live/zoomx-desk-refresh.png", url: "https://zoom-x-six.vercel.app/", ground: "#0B1020", concept: false },
+  { id: "cargoworld", name: "Cargo World Wide", line: "Door-to-door freight between Colombo and the US", image: "/work/live/cargoworld-desk.png", url: "https://cargoworld-nine.vercel.app/", ground: "#0B1020", concept: false },
+  { id: "richlife", name: "Rich Life", line: "Festive cheese box with one-tap WhatsApp ordering", image: "/work/live/richlife-desk.png", url: "https://richlife-self.vercel.app/", ground: "#0B1020", concept: false },
+  { id: "utc", name: "UTC Advertising & Events", line: "Advertising and events team based in Qatar", image: "/work/live/utc-desk.png", url: "https://utc-qatar.vercel.app/", ground: "#0B1020", concept: false },
+  { id: "maldives", name: "Visiting Maldives", line: "Island-by-island guide to the Maldives", image: "/work/live/maldives-desk.webp", url: "https://visiting-maldives-rqaf.vercel.app/", ground: "#0B1020", concept: false },
+  { id: "highrise", name: "Highrise International", line: "Corporate home for one of South Asia’s event houses", image: "/work/live/highrise-desk.webp", url: "https://highrise-international.vercel.app/", ground: "#0B1020", concept: false },
+  { id: "medium", name: "MEDIUM Events", line: "Industry forums, built to sell sponsorship", image: "/work/live/medium-desk.webp", url: "https://medium-event-web.vercel.app/", ground: "#0B1020", concept: false },
+  { id: "chibs", name: "Chibs & Co.", line: "Storefront for hand-painted wooden dolls", image: "/work/live/chibs-desk.png", url: "https://chibsandco.vercel.app/", ground: "#0B1020", concept: false },
+  { id: "neomed", name: "Neomed International", line: "Product catalogue for a health and home care company", image: "/work/live/neomed-desk.webp", url: "https://neomed-international.vercel.app/", ground: "#0B1020", concept: false },
+  { id: "carbon", name: "Carbon Activated Corp Lanka", line: "Procurement site for Sri Lankan activated carbon", image: "/work/live/carbon-desk.png", url: "https://carbon-activated-lanka.vercel.app/", ground: "#0B1020", concept: false },
+  { id: "bigman", name: "Big Man & Co", line: "Grilled-burger house with online ordering", image: "/work/live/bigman-desk.webp", url: "https://bigman-demo.vercel.app/", ground: "#0B1020", concept: false },
 ];
 
 export const services = [

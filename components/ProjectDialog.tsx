@@ -63,7 +63,7 @@ export function ProjectDialog({ project, from, onClosed }: Props) {
       className="h-dvh w-screen overflow-clip bg-transparent text-ink"
     >
       <div data-grow className="absolute left-0 top-0 h-full w-full overflow-hidden" style={{ background: project.ground }}>
-        <Image src={project.image} alt={`Homepage of ${project.name}`} width={1200} height={800} sizes="100vw" className="w-full lg:size-full lg:object-cover lg:object-left" />
+        <Image src={project.image} alt={`Homepage of ${project.name}`} width={1200} height={800} sizes="100vw" className="aspect-[3/2] w-full object-cover object-top lg:aspect-auto lg:size-full" />
       </div>
       <div
         data-panel
@@ -88,6 +88,10 @@ export function ProjectDialog({ project, from, onClosed }: Props) {
           >
             I want one like this <LineArrow />
           </button>
+          <a href={project.url} target="_blank" rel="noopener" className="btn btn-line">
+            Visit the live site <LineArrow />
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
           <button type="button" className="btn btn-line" onClick={close}>
             Close
           </button>

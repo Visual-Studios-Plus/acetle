@@ -119,7 +119,7 @@ export function Work() {
                   onClick={(e) => setOpen({ project: p, from: e.currentTarget })}
                   className="block w-full cursor-pointer overflow-hidden rounded-[22px] transition-[translate,rotate,scale] duration-300 ease-[cubic-bezier(.2,1.3,.4,1)] lg:rounded-[calc(var(--u)*26)] lg:motion-safe:translate-y-[calc(var(--drop)*var(--u))] lg:motion-safe:rotate-(--tilt) lg:motion-safe:hover:rotate-0 lg:motion-safe:hover:scale-[1.04]"
                 >
-                  <Image src={p.image} alt="" width={1200} height={800} sizes="(min-width: 1024px) 34vw, 78vw" className="w-full" draggable={false} />
+                  <Image src={p.image} alt="" width={1200} height={800} sizes="(min-width: 1024px) 34vw, 78vw" className="aspect-[3/2] w-full object-cover object-top" draggable={false} />
                 </button>
               </div>
               <p className="mt-[16px] text-[1.0625rem] leading-snug lg:motion-safe:hidden">

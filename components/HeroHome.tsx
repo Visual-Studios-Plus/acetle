@@ -4,7 +4,8 @@ import { useId, useRef } from "react";
 import { DESKTOP, gsap, MOTION, popLetters, useGSAP } from "@/lib/gsap";
 import { Dot } from "./Dot";
 import { HashLink } from "./SmoothScroll";
-import { Arrow, LineArrow, Loop } from "./shapes";
+import { Arrow, LineArrow } from "./shapes";
+import { Loop3D } from "./solids";
 
 const LEFT = "M174 526V576Q174 612 210 612H262";
 const RIGHT = "M1500 246H1510Q1540 246 1540 276V610Q1540 640 1510 640H1440";
@@ -29,8 +30,7 @@ export function HeroHome() {
           .from("[data-knob]", { x: () => -0.672 * (root.current!.querySelector("[data-pill]") as HTMLElement).offsetWidth, duration: 0.7, ease: "power3.inOut" }, 0.85)
           .from("[data-picture]", { clipPath: "inset(0% 100% 0% 0% round 99em)", duration: 0.7, ease: "power3.inOut" }, 0.85)
           .from("[data-sun]", { y: 70, duration: 1, ease: "power2.out" }, 1.15)
-          .from("[data-loop] [data-ribbon]", { clipPath: "inset(0% 100% 0% 0%)", duration: 0.9, ease: "power3.inOut" }, 0.7)
-          .from("[data-loop] [data-smile]", { scale: 0, transformOrigin: "50% 0%", duration: 0.5, ease: "back.out(2.6)" }, 1.45)
+          .from("[data-loop]", { scale: 0, rotation: -35, duration: 1, ease: "back.out(1.7)" }, 0.7)
           .fromTo("[data-trace]", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.7, ease: "power2.inOut", stagger: 0.15 }, 1.25)
           .from("[data-end]", { scale: 0, transformOrigin: "50% 50%", duration: 0.4, ease: "back.out(3)", stagger: 0.15 }, 1.85)
           // the full stop drops in last
@@ -103,7 +103,7 @@ export function HeroHome() {
 
         <div className="relative mt-8 w-[78vw] md:w-[46vw] text-orange lg:absolute lg:left-1168 lg:top-355 lg:mt-0 lg:w-324 lg:max-w-none" data-spin>
           <div data-intro data-loop>
-            <Loop className="w-full" />
+            <Loop3D className="w-full text-orange" />
           </div>
         </div>
 

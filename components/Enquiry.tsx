@@ -7,6 +7,7 @@ import { services, whenOptions } from "@/lib/site";
 import { gsap, MOTION, useGSAP } from "@/lib/gsap";
 import { Dot } from "./Dot";
 import { Arrow, LineArrow, Loop } from "./shapes";
+import { Loop3D } from "./solids";
 
 // Other sections fill in part of the sentence for the visitor.
 const PREFILL = "acetle:prefill";
@@ -216,7 +217,7 @@ export function Enquiry() {
       </div>
       <div className="pointer-events-none absolute bottom-[5vw] left-5 w-[36vw] text-orange lg:bottom-[4vw] lg:left-auto lg:right-[min(31vw,56svh)] lg:w-[min(17vw,30svh)]">
         <div data-loop>
-          <Loop className="w-full -rotate-10" />
+          <Loop3D className="w-full -rotate-10 text-orange" />
         </div>
       </div>
     </section>

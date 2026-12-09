@@ -23,7 +23,8 @@ export function Work() {
       gsap.matchMedia().add(DESKTOP, () => {
         const row = track.current!;
         const distance = () => row.scrollWidth - window.innerWidth;
-        const lean = gsap.quickTo(row, "skewX", { duration: 0.5, ease: "power3.out" });
+        const cards = row.querySelectorAll("[data-card]");
+        const lean = gsap.quickTo(cards, "rotationY", { duration: 0.6, ease: "power3.out" });
 
         const tl = gsap.timeline({
           defaults: { ease: "none", duration: 1 },
@@ -36,7 +37,7 @@ export function Work() {
             invalidateOnRefresh: true,
             onUpdate: (s) => {
               setActive(Math.round(s.progress * (projects.length - 1)));
-              lean(gsap.utils.clamp(-7, 7, s.getVelocity() / -350));
+              lean(gsap.utils.clamp(-28, 28, s.getVelocity() / -90));
             },
             onScrubComplete: () => lean(0),
           },
@@ -103,7 +104,7 @@ export function Work() {
         <ul
           ref={track}
           onKeyDown={onKey}
-          className="no-bar relative z-10 mt-10 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 lg:absolute lg:left-[calc((var(--u)*1600-100vw)/2)] lg:top-292 lg:mt-0 lg:w-[100vw] lg:scroll-px-84 lg:gap-24 lg:px-84 lg:py-30 lg:motion-safe:w-max lg:motion-safe:snap-none lg:motion-safe:overflow-visible"
+          className="no-bar relative z-10 lg:[perspective:1600px] mt-10 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 lg:absolute lg:left-[calc((var(--u)*1600-100vw)/2)] lg:top-292 lg:mt-0 lg:w-[100vw] lg:scroll-px-84 lg:gap-24 lg:px-84 lg:py-30 lg:motion-safe:w-max lg:motion-safe:snap-none lg:motion-safe:overflow-visible"
         >
           {projects.map((p, i) => (
             <li

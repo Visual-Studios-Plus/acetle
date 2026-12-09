@@ -5,7 +5,8 @@ import { services } from "@/lib/site";
 import { DESKTOP, gsap, MOTION, popLetters, useGSAP } from "@/lib/gsap";
 import { Dot } from "./Dot";
 import { HashLink } from "./SmoothScroll";
-import { Arrow, LineArrow } from "./shapes";
+import { LineArrow } from "./shapes";
+import { Arrow3D } from "./solids";
 
 export function HeroServices() {
   const root = useRef<HTMLElement>(null);
@@ -52,7 +53,7 @@ export function HeroServices() {
               <span data-intro data-line className="block">24</span>
               <span data-fly className="mx-[.05em] -mt-[.04em] block w-[.4675em] shrink-0 text-orange">
                 <span data-intro data-slash className="block">
-                  <Arrow className="w-full rotate-[17deg]" />
+                  <Arrow3D className="w-full rotate-[17deg] text-orange" />
                 </span>
               </span>
               <span data-intro data-line className="block">7</span>

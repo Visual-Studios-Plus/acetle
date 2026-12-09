@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef } from "react";
-import { gsap, MOTION, useGSAP } from "@/lib/gsap";
+import { gsap, MOTION, PHONE, useGSAP } from "@/lib/gsap";
 
 type Props = {
   className?: string;
@@ -42,9 +42,29 @@ export function Dot({ className = "", lookAt, happy = false }: Props) {
           if (r && r.width) look(r.left + r.width / 2, r.top + r.height / 2);
         };
 
-        const idle = gsap.delayedCall(2, rest);
+        const ahead = () => {
+          faceX(0);
+          faceY(0);
+          pupilX(0);
+          pupilY(0);
+        };
+        const phone = window.matchMedia(PHONE).matches;
+        const idle = gsap.delayedCall(phone ? 0.5 : 2, phone ? ahead : rest);
         const onMove = (e: PointerEvent) => {
           look(e.clientX, e.clientY);
+          idle.restart(true);
+        };
+        // On phones the eyes look the way the page is scrolling, then back ahead when it stops.
+        let lastY = window.scrollY;
+        const onScroll = () => {
+          const dy = window.scrollY - lastY;
+          lastY = window.scrollY;
+          if (!dy) return;
+          const pull = gsap.utils.clamp(0.5, 1, Math.abs(dy) / 25);
+          faceX(0);
+          pupilX(0);
+          faceY(Math.sign(dy) * pull * 90);
+          pupilY(Math.sign(dy) * pull * 80);
           idle.restart(true);
         };
         // Keyboard users get the same attention: the eyes go to the focused control.
@@ -52,13 +72,15 @@ export function Dot({ className = "", lookAt, happy = false }: Props) {
           const r = (e.target as Element).getBoundingClientRect?.();
           if (r) look(r.left + r.width / 2, r.top + r.height / 2);
         };
-        window.addEventListener("pointermove", onMove, { passive: true });
+        if (phone) window.addEventListener("scroll", onScroll, { passive: true });
+        else window.addEventListener("pointermove", onMove, { passive: true });
         document.addEventListener("focusin", onFocus);
 
         const blink = gsap.timeline({ repeat: -1, repeatDelay: 3.4, delay: 2.5 });
         blink.to("[data-eye]", { scaleY: 0.06, transformOrigin: "50% 50%", duration: 0.07, yoyo: true, repeat: 1 });
 
         return () => {
+          window.removeEventListener("scroll", onScroll);
           window.removeEventListener("pointermove", onMove);
           document.removeEventListener("focusin", onFocus);
         };

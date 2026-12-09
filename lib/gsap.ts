@@ -7,6 +7,7 @@ import { SplitText } from "gsap/SplitText";
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText, DrawSVGPlugin);
 
 export const MOTION = "(prefers-reduced-motion: no-preference)";
+export const PHONE = "(max-width: 1023px)";
 export const DESKTOP = `${MOTION} and (min-width: 1024px)`;
 
 /** Headline letters pop up one by one, then the original text is put back. */

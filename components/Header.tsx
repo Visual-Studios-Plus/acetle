@@ -56,7 +56,24 @@ export function Header() {
       gsap.from(menu.current!.querySelectorAll("li"), { y: 60, autoAlpha: 0, stagger: 0.07, delay: 0.2, duration: 0.5, ease: "back.out(1.6)" });
     }
   };
-  const close = () => menu.current?.close();
+  // The opening played backwards: the links drop away, then the orange circle shrinks into the button.
+  const close = () => {
+    const d = menu.current;
+    if (!d?.open) return;
+    lenis?.start();
+    const items = d.querySelectorAll("li");
+    gsap.killTweensOf([d, items]);
+    if (!window.matchMedia(MOTION).matches) return d.close();
+    gsap
+      .timeline({
+        onComplete: () => {
+          d.close();
+          gsap.set([d, items], { clearProps: "all" });
+        },
+      })
+      .to([...items].reverse(), { y: 60, autoAlpha: 0, stagger: 0.05, duration: 0.3, ease: "back.in(1.6)" })
+      .to(d, { clipPath: "circle(0% at calc(100% - 44px) 44px)", duration: 0.5, ease: "power3.inOut" }, 0.15);
+  };
 
   return (
     <header ref={root}>
@@ -109,7 +126,15 @@ export function Header() {
         </HashLink>
       </div>
 
-      <dialog ref={menu} aria-label="Menu" onClose={() => lenis?.start()} className="h-dvh w-screen bg-orange p-5 text-ink">
+      <dialog
+        ref={menu}
+        aria-label="Menu"
+        onClose={() => lenis?.start()}
+        onCancel={(e) => {
+          e.preventDefault();
+          close();
+        }}
+        className="h-dvh w-screen bg-orange p-5 text-ink">
         <div className="flex h-12 items-center justify-between">
           <Logo tone="orange" className="w-[98px]" />
           <button type="button" onClick={close} aria-label="Close menu" className="grid size-12 place-items-center rounded-full bg-ink text-white">
@@ -123,10 +148,7 @@ export function Header() {
             <li key={l.href}>
               <HashLink
                 href={l.href}
-                onClick={() => {
-                  close();
-                  lenis?.start();
-                }}
+                onClick={close}
                 className="big block py-2 text-[13vw]"
               >
                 {l.label}

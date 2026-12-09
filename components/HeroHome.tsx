@@ -54,7 +54,8 @@ export function HeroHome() {
 
   return (
     <section ref={root} className="overflow-clip bg-mist">
-      <div className="stage flex min-h-svh flex-col px-5 pb-28 pt-28 lg:block lg:min-h-0 lg:p-0">
+      {/* Bottom padding on phones keeps the text clear of the big dot in the corner. */}
+      <div className="stage flex min-h-svh flex-col px-5 pb-[62vw] pt-28 md:pb-[40vw] lg:block lg:min-h-0 lg:p-0">
         <svg viewBox="0 0 1600 900" fill="none" className="pointer-events-none absolute inset-0 hidden size-full lg:block" aria-hidden="true">
           <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
             {[LEFT, RIGHT].map((d) => (
@@ -106,26 +107,29 @@ export function HeroHome() {
           </div>
         </div>
 
-        <div className="mt-6 lg:contents">
-          <p data-intro data-foot className="lead relative z-10 max-w-[52vw] md:max-w-[44vw] lg:absolute lg:bottom-58 lg:left-92 lg:w-600 lg:max-w-none">
-            We design and build websites for businesses that want more calls, bookings and orders.
-          </p>
-          <div data-roll className="absolute -bottom-[19vw] -right-[24vw] md:-bottom-[16vw] md:-right-[12vw] lg:bottom-auto lg:left-1261 lg:right-auto lg:top-569">
-            <div data-intro data-drop>
-              <Dot lookAt="[data-main-cta]" className="w-[84vw] text-blue md:w-[58vw] lg:w-132" />
-            </div>
-          </div>
-        </div>
+        <p data-intro data-foot className="lead relative z-10 mt-6 max-w-[30ch] lg:absolute lg:bottom-58 lg:left-92 lg:mt-0 lg:w-600 lg:max-w-none">
+          We design and build websites for businesses that want more calls, bookings and orders.
+        </p>
 
-        <div className="relative z-10 mt-8 flex gap-4 lg:absolute lg:bottom-58 lg:right-84 lg:mt-0 lg:gap-16">
+        <div className="relative z-10 mt-6 flex gap-4 lg:absolute lg:bottom-58 lg:right-84 lg:mt-0 lg:gap-16">
           <span data-intro data-foot>
-            <HashLink href="#work" className="btn btn-line">See our work</HashLink>
+            <HashLink href="#work" className="btn btn-line">
+              See our work
+              {/* points down on phones, where the work is below */}
+              <LineArrow className="rotate-135 lg:hidden" />
+            </HashLink>
           </span>
           <span data-intro data-foot className="hidden lg:block">
             <HashLink href="#start" data-main-cta className="btn btn-blue">
               Get a website plan <LineArrow />
             </HashLink>
           </span>
+        </div>
+
+        <div data-roll className="absolute -bottom-[19vw] -right-[24vw] md:-bottom-[16vw] md:-right-[12vw] lg:bottom-auto lg:left-1261 lg:right-auto lg:top-569">
+          <div data-intro data-drop>
+            <Dot lookAt="[data-main-cta]" className="w-[84vw] text-blue md:w-[58vw] lg:w-132" />
+          </div>
         </div>
       </div>
     </section>

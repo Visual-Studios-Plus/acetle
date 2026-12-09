@@ -48,8 +48,9 @@ export function Services() {
       id="services"
       tabIndex={-1}
       aria-labelledby="services-title"
-      className="overflow-clip bg-white px-5 py-24 outline-none lg:px-[5.25vw] lg:py-32"
+      className="relative overflow-clip bg-white px-5 py-24 outline-none lg:px-[5.25vw] lg:py-32"
     >
+      <div data-perch data-rot="-8" className="absolute right-5 top-7 aspect-[50.1/30] w-[22vw] lg:right-[6vw] lg:top-28 lg:w-[13vw]" />
       <h2 id="services-title" data-title className="title">
         Pick what you need. <br className="hidden lg:block" />
         We handle the rest.

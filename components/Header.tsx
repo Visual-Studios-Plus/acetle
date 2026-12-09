@@ -41,7 +41,7 @@ export function Header() {
         ScrollTrigger.create({
           trigger: form,
           start: "top 75%",
-          end: PAST_END,
+          end: "bottom 30%",
           onToggle: (s) => (s.isActive ? bar.reverse() : bar.play()),
         });
     },

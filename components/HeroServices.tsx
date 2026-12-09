@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { services } from "@/lib/site";
 import { DESKTOP, gsap, MOTION, popLetters, useGSAP } from "@/lib/gsap";
+import { whenReady } from "@/lib/ready";
 import { Dot } from "./Dot";
 import { HashLink } from "./SmoothScroll";
 import { Arrow, LineArrow } from "./shapes";
@@ -15,14 +16,18 @@ export function HeroServices() {
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {
         gsap.set("[data-intro]:not([data-line])", { visibility: "visible" });
-        gsap
-          .timeline({ defaults: { ease: "back.out(1.6)" } })
+        const tl = gsap
+          .timeline({ paused: true, defaults: { ease: "back.out(1.6)" } })
           .from("[data-drop]", { x: () => -window.innerWidth * 0.5, rotation: -360, duration: 1.1, ease: "power3.out" }, 0)
           .add(popLetters("[data-line]", { stagger: 0.06 }), 0.45)
           .from("[data-slash]", { y: () => window.innerHeight, duration: 0.9, ease: "back.out(1.2)" }, 0.8)
           .from("[data-row]", { x: -60, autoAlpha: 0, stagger: 0.09, duration: 0.6, ease: "power3.out" }, 0.9)
           .from("[data-foot]", { y: 24, autoAlpha: 0, stagger: 0.1, duration: 0.5, ease: "power2.out" }, 1);
-        return () => gsap.set("[data-intro]", { visibility: "visible" });
+        const cancel = whenReady(() => tl.play());
+        return () => {
+          cancel();
+          gsap.set("[data-intro]", { visibility: "visible" });
+        };
       });
       mm.add(DESKTOP, () => {
         gsap

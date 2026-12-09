@@ -51,7 +51,6 @@ export function Enquiry() {
         gsap.from("[data-words]", { y: 70, autoAlpha: 0, stagger: 0.12, duration: 0.7, ease: "power3.out", scrollTrigger });
         gsap.from("[data-blank]", { scale: 0.5, rotation: -6, stagger: 0.14, duration: 0.7, delay: 0.25, ease: "back.out(2.4)", scrollTrigger });
         gsap.from("[data-ball]", { x: () => window.innerWidth * 0.45, rotation: 300, duration: 1.2, ease: "power3.out", scrollTrigger });
-        gsap.from("[data-loop]", { y: 260, rotation: -50, autoAlpha: 0, duration: 0.9, delay: 0.5, ease: "back.out(1.6)", scrollTrigger });
       });
     },
     { scope: root },
@@ -214,11 +213,7 @@ export function Enquiry() {
           <Dot lookAt="[data-send]" happy={sent} className="w-full text-sky" />
         </div>
       </div>
-      <div className="pointer-events-none absolute bottom-[5vw] left-5 w-[36vw] text-orange lg:bottom-[4vw] lg:left-auto lg:right-[min(31vw,56svh)] lg:w-[min(17vw,30svh)]">
-        <div data-loop>
-          <Loop className="w-full -rotate-10" />
-        </div>
-      </div>
+      <div data-perch data-rot="-10" className="pointer-events-none absolute bottom-[5vw] left-5 aspect-[50.1/30] w-[36vw] lg:bottom-[4vw] lg:left-auto lg:right-[min(31vw,56svh)] lg:w-[min(17vw,30svh)]" />
     </section>
   );
 }

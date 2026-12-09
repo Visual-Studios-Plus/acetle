@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { DESKTOP, gsap, MOTION, popLetters, useGSAP } from "@/lib/gsap";
+import { whenReady } from "@/lib/ready";
 import { Dot } from "./Dot";
 import { HashLink } from "./SmoothScroll";
 import { LineArrow } from "./shapes";
@@ -14,13 +15,17 @@ export function HeroCampaign() {
       const mm = gsap.matchMedia();
       mm.add(MOTION, () => {
         gsap.set("[data-intro]:not([data-line])", { visibility: "visible" });
-        gsap
-          .timeline()
+        const tl = gsap
+          .timeline({ paused: true })
           .add(popLetters("[data-line]", { stagger: 0.04 }), 0.1)
           // peeks over the bottom edge, then comes all the way up
           .from("[data-peek]", { keyframes: { yPercent: [100, 62, 62, 0], easeEach: "power3.inOut" }, duration: 1.9 }, 0.5)
           .from("[data-foot]", { y: 24, autoAlpha: 0, stagger: 0.1, duration: 0.5, ease: "power2.out" }, 0.9);
-        return () => gsap.set("[data-intro]", { visibility: "visible" });
+        const cancel = whenReady(() => tl.play());
+        return () => {
+          cancel();
+          gsap.set("[data-intro]", { visibility: "visible" });
+        };
       });
       mm.add(DESKTOP, () => {
         gsap.to("[data-sink]", { yPercent: 45, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: 0.6 } });

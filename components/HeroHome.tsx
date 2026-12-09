@@ -4,7 +4,8 @@ import { useId, useRef } from "react";
 import { DESKTOP, gsap, MOTION, popLetters, useGSAP } from "@/lib/gsap";
 import { Dot } from "./Dot";
 import { HashLink } from "./SmoothScroll";
-import { Arrow, LineArrow, Loop } from "./shapes";
+import { Arrow, LineArrow } from "./shapes";
+import { whenReady } from "@/lib/ready";
 
 const LEFT = "M174 526V576Q174 612 210 612H262";
 const RIGHT = "M1500 246H1510Q1540 246 1540 276V610Q1540 640 1510 640H1440";
@@ -20,7 +21,7 @@ export function HeroHome() {
       mm.add(MOTION, () => {
         const show = { visibility: "visible" };
         gsap.set("[data-intro]:not([data-line])", { visibility: "visible" });
-        const tl = gsap.timeline({ defaults: { ease: "back.out(1.7)" } });
+        const tl = gsap.timeline({ paused: true, defaults: { ease: "back.out(1.7)" } });
         tl.add(popLetters("[data-line]"), 0.1)
           .from("[data-badge]", { scale: 0, rotation: -120, duration: 0.8 }, 0.45)
           .from("[data-badge] svg", { yPercent: 130, duration: 0.6 }, 0.75)
@@ -29,14 +30,16 @@ export function HeroHome() {
           .from("[data-knob]", { x: () => -0.672 * (root.current!.querySelector("[data-pill]") as HTMLElement).offsetWidth, duration: 0.7, ease: "power3.inOut" }, 0.85)
           .from("[data-picture]", { clipPath: "inset(0% 100% 0% 0% round 99em)", duration: 0.7, ease: "power3.inOut" }, 0.85)
           .from("[data-sun]", { y: 70, duration: 1, ease: "power2.out" }, 1.15)
-          .from("[data-loop] [data-ribbon]", { clipPath: "inset(0% 100% 0% 0%)", duration: 0.9, ease: "power3.inOut" }, 0.7)
-          .from("[data-loop] [data-smile]", { scale: 0, transformOrigin: "50% 0%", duration: 0.5, ease: "back.out(2.6)" }, 1.45)
           .fromTo("[data-trace]", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.7, ease: "power2.inOut", stagger: 0.15 }, 1.25)
           .from("[data-end]", { scale: 0, transformOrigin: "50% 50%", duration: 0.4, ease: "back.out(3)", stagger: 0.15 }, 1.85)
           // the full stop drops in last
           .from("[data-drop]", { y: () => -window.innerHeight * 0.85, duration: 1.1, ease: "bounce.out" }, 1)
           .from("[data-foot]", { y: 24, autoAlpha: 0, duration: 0.5, ease: "power2.out", stagger: 0.1 }, 0.9);
-        return () => gsap.set("[data-intro]", show);
+        const cancel = whenReady(() => tl.play());
+        return () => {
+          cancel();
+          gsap.set("[data-intro]", show);
+        };
       });
 
       mm.add(DESKTOP, () => {
@@ -44,7 +47,6 @@ export function HeroHome() {
           .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: 0.6 } })
           .to("[data-slide=left]", { xPercent: -22 }, 0)
           .to("[data-slide=right]", { xPercent: 16 }, 0)
-          .to("[data-spin]", { rotation: 40, yPercent: -30 }, 0)
           // and rolls away as you scroll
           .to("[data-roll]", { x: () => window.innerWidth * 0.22, rotation: 320 }, 0);
       });
@@ -101,11 +103,8 @@ export function HeroHome() {
           <Arrow className="lg:w-62" />
         </div>
 
-        <div className="relative mt-8 w-[78vw] md:w-[46vw] text-orange lg:absolute lg:left-1168 lg:top-355 lg:mt-0 lg:w-324 lg:max-w-none" data-spin>
-          <div data-intro data-loop>
-            <Loop className="w-full" />
-          </div>
-        </div>
+        {/* Where the orange loop rests. A hand carries it on to the next sections. */}
+        <div data-perch className="relative mt-8 aspect-[50.1/30] w-[78vw] md:w-[46vw] lg:absolute lg:left-1168 lg:top-355 lg:mt-0 lg:w-324" />
 
         <p data-intro data-foot className="lead relative z-10 mt-6 max-w-[30ch] lg:absolute lg:bottom-58 lg:left-92 lg:mt-0 lg:w-600 lg:max-w-none">
           We design and build websites for businesses that want more calls, bookings and orders.

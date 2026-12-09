@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Rethink_Sans } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { Loader } from "@/components/Loader";
+import { LoopCarrier } from "@/components/LoopCarrier";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import "./globals.css";
 
@@ -23,11 +25,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${rethink.variable} antialiased`}>
       <body>
+        <Loader />
         <SmoothScroll>
           <Header />
           <main id="main" tabIndex={-1} className="outline-none">
             {children}
           </main>
+          <LoopCarrier />
           <Footer year={new Date().getFullYear()} />
         </SmoothScroll>
       </body>

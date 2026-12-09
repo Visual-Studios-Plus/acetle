@@ -91,6 +91,7 @@ export function Work() {
       className="relative overflow-clip bg-ink text-white outline-none lg:motion-safe:flex lg:motion-safe:h-svh lg:motion-safe:items-center"
     >
       <div className="stage py-24 lg:py-0">
+        <div data-perch data-rot="8" className="absolute right-5 top-8 aspect-[50.1/30] w-[24vw] lg:left-1150 lg:right-auto lg:top-110 lg:w-280" />
         <h2 id="work-title" className="big px-5 text-[20vw] lg:px-0">
           <span data-top className="block lg:absolute lg:left-74 lg:top-130 lg:text-[length:calc(var(--u)*250)]">
             Made for{" "}

@@ -8,8 +8,8 @@ export default function Home() {
   return (
     <>
       <HeroHome />
-      <Work />
       <Enquiry />
+      <Work />
       <Services />
       <Faq />
     </>

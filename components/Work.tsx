@@ -3,9 +3,12 @@
 import Image from "next/image";
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { useLenis } from "lenis/react";
-import { projects, type Project } from "@/lib/site";
+import { projects as all, type Project } from "@/lib/site";
 import { DESKTOP, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { ProjectDialog } from "./ProjectDialog";
+
+// The row shows the first five; reorder the list in lib/site.ts to change which.
+const projects = all.slice(0, 5);
 
 const tilt = [-3, 2.5, -2.5, 3, -2, 2.5];
 const drop = [22, -4, 16, -8, 20, 0];
@@ -22,7 +25,7 @@ export function Work() {
     () => {
       gsap.matchMedia().add(DESKTOP, () => {
         const row = track.current!;
-        const distance = () => row.scrollWidth - window.innerWidth;
+        const distance = () => Math.max(1, row.scrollWidth - window.innerWidth); // very wide screens fit the whole row
         const lean = gsap.quickTo(row, "skewX", { duration: 0.5, ease: "power3.out" });
 
         const tl = gsap.timeline({
@@ -72,8 +75,8 @@ export function Work() {
   const onKey = (e: KeyboardEvent) => {
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!step) return;
-    const all = [...track.current!.querySelectorAll("button")];
-    const next = all[all.indexOf(document.activeElement as HTMLButtonElement) + step];
+    const cards = [...track.current!.querySelectorAll("button")];
+    const next = cards[cards.indexOf(document.activeElement as HTMLButtonElement) + step];
     if (next) {
       e.preventDefault();
       next.focus({ preventScroll: !!trigger.current });

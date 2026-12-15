@@ -116,13 +116,13 @@ export function Enquiry() {
         >
           <div className="text-[clamp(2.125rem,min(5vw,8.4svh),5.5rem)] font-bold leading-[1.52] tracking-[-.035em]">
             <p data-words>
-              Hi acetle, I run a{" "}
+              Hi acetle, I run{" "}
               <input
                 data-blank
                 className="blank"
                 name="business"
-                aria-label="Your kind of business"
-                placeholder="bakery"
+                aria-label="Your business name"
+                placeholder="your business"
                 autoComplete="off"
                 maxLength={80}
                 required

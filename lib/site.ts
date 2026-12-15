@@ -41,7 +41,7 @@ export const services = [
     name: "New website",
     need: "a new website",
     line: "For a business starting out or starting over. Plan, words, design and build.",
-    image: "/work/molar.png",
+    image: "/work/live/neomed-desk.webp",
     ground: "bg-sky",
     parts: [
       ["The plan", "Which pages you need, and what each one asks a visitor to do."],
@@ -55,7 +55,7 @@ export const services = [
     name: "Redesign",
     need: "a redesign",
     line: "For a site that looks dated or brings in nobody. Same address, better results.",
-    image: "/work/north.png",
+    image: "/work/live/bigman-desk.webp",
     ground: "bg-peach",
     parts: [
       ["Find the leaks", "We look at where visitors give up, and why."],
@@ -69,7 +69,7 @@ export const services = [
     name: "Online shop",
     need: "an online shop",
     line: "For selling direct. Products, payments and delivery set up and tested.",
-    image: "/work/crumb.png",
+    image: "/work/live/sobako-desk.png",
     ground: "bg-mist",
     parts: [
       ["Products", "Your range loaded, sorted and easy to search."],

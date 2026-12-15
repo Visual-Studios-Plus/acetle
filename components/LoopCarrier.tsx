@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type SVGProps } from "react";
+import { useEffect, useRef } from "react";
 import { gsap, MOTION } from "@/lib/gsap";
 import { whenReady } from "@/lib/ready";
 import { Loop } from "./shapes";
@@ -11,6 +11,8 @@ type Point = { x: number; y: number };
 
 const ASPECT = 30 / 50.1;
 const INK = "#0B1020";
+/** Thin light edge, so the black arms still show on the dark section. */
+const EDGE = "#EEF1FA";
 /** One arm from each edge of the screen: right, then left. */
 const SIDES = [1, -1] as const;
 /** How much of the screen you scroll while the loop is carried to the next section. */
@@ -31,7 +33,7 @@ const into = gsap.parseEase("power2.in");
 export function LoopCarrier() {
   const path = usePathname();
   const loop = useRef<HTMLDivElement>(null);
-  const arms = useRef<(SVGPathElement | null)[]>([]);
+  const arms = useRef<(SVGGElement | null)[]>([]);
   const hands = useRef<(SVGGElement | null)[]>([]);
 
   useEffect(() => {
@@ -46,12 +48,13 @@ export function LoopCarrier() {
       return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, r: Number(p.dataset.rot ?? 0) };
     };
     const sectionTop = (p: HTMLElement) => (p.closest("section") ?? p).getBoundingClientRect().top;
-    // arms come in level from the sides, a little below the loop
-    // phones: the loop hugs the edges, so arms rise from the bottom corners instead
-    const shoulderFor = (b: Box, side: number): Point =>
-      window.innerWidth < 768
-        ? { x: b.x + side * b.w * 0.75, y: window.innerHeight + 40 }
-        : { x: side > 0 ? window.innerWidth + 40 : -40, y: b.y + b.w * ASPECT * 0.7 };
+    // Desktop: hands hold the two ends from the sides. Phones: from below, as the loop nearly fills the width.
+    const below = () => window.innerWidth < 768;
+    // Where a hand waits off screen.
+    const restFor = (b: Box, side: number): Point => ({
+      x: side > 0 ? window.innerWidth + 60 : -60,
+      y: b.y + b.w * ASPECT * (below() ? 1.1 : 0.5),
+    });
 
     const pop = { v: still ? 1 : 0 };
     const cancel = whenReady(() => gsap.to(pop, { v: 1, duration: 0.8, delay: 0.5, ease: "back.out(2)" }));
@@ -102,10 +105,12 @@ export function LoopCarrier() {
 
       const rad = (b.r * Math.PI) / 180;
       const raw = SIDES.map((side) => {
-        // each hand holds one end of the loop, following its tilt
-        const reach = side * b.w * 0.4;
-        const grip = { x: Math.min(window.innerWidth - 24, Math.max(24, b.x + Math.cos(rad) * reach)), y: b.y + Math.sin(rad) * reach + b.w * ASPECT * 0.12 };
-        const shoulder = shoulderFor(b, side);
+        // a spot on the edge of the loop, in the loop's own tilted space
+        const [gx, gy] = below() ? (side > 0 ? [0.23, 0.46] : [-0.28, 0.46]) : side > 0 ? [0.47, -0.1] : [-0.47, 0.08];
+        const lx = gx * b.w;
+        const ly = gy * b.w * ASPECT;
+        const grip = { x: b.x + lx * Math.cos(rad) - ly * Math.sin(rad), y: b.y + lx * Math.sin(rad) + ly * Math.cos(rad) };
+        const shoulder = restFor(b, side);
         if (t < 0.18) {
           const e = out(part(t, 0, 0.18));
           return { x: lerp(shoulder.x, grip.x, e), y: lerp(shoulder.y, grip.y, e) };
@@ -116,7 +121,7 @@ export function LoopCarrier() {
       });
 
       const points = raw.map((pt, k) => {
-        const sh = shoulderFor(b, SIDES[k]);
+        const sh = restFor(b, SIDES[k]);
         return { x: lerp(sh.x, pt.x, engaged), y: lerp(sh.y, pt.y, engaged) };
       });
       // squash when grabbed, bounce when let go
@@ -129,10 +134,7 @@ export function LoopCarrier() {
       el.style.width = `${b.w}px`;
       el.style.transform = `translate3d(${b.x - b.w / 2}px, ${b.y - h / 2}px, 0) rotate(${b.r}deg) scale(${pop.v * (2 - squash)}, ${pop.v * squash})`;
 
-      // chunky noodle arms and big gloves, sized to the loop
-      // the glove is about half the loop's height, the arm about a tenth
-      const scale = Math.max(0.5, b.w * ASPECT * 0.0045);
-      const width = 12 * scale;
+      const scale = Math.max(0.5, h * 0.0058);
       SIDES.forEach((side, i) => {
         const a = arms.current[i]!;
         const g = hands.current[i]!;
@@ -141,24 +143,30 @@ export function LoopCarrier() {
           return;
         }
         a.style.visibility = g.style.visibility = "visible";
-        const s = shoulderFor(b, side);
+        // the hand always faces the loop, and turns with it
+        const angle = below() ? b.r - 90 : side > 0 ? b.r + 180 : b.r;
+        const dir = { x: Math.cos((angle * Math.PI) / 180), y: Math.sin((angle * Math.PI) / 180) };
         const target = reach.points[i];
-        const dx = target.x - s.x;
-        const dy = target.y - s.y;
-        const len = Math.hypot(dx, dy) || 1;
-        const ux = dx / len;
-        const uy = dy / len;
-        // the wrist sits behind the grip, so the glove lands on the loop
-        const wrist = { x: target.x - ux * 30 * scale, y: target.y - uy * 30 * scale };
-        // a rubber-hose arm: one soft C-shaped bend that wobbles as it moves
-        const bend = (len * 0.16 + Math.sin(now * 6 + i * 2) * len * 0.03) * side;
-        const c1 = { x: s.x + dx * 0.25 + uy * bend, y: s.y + dy * 0.25 - ux * bend };
-        const c2 = { x: s.x + dx * 0.8 + uy * bend * 0.8, y: s.y + dy * 0.8 - ux * bend * 0.8 };
-        a.setAttribute("d", `M${s.x} ${s.y}C${c1.x} ${c1.y} ${c2.x} ${c2.y} ${wrist.x} ${wrist.y}`);
-        a.setAttribute("stroke-width", String(width));
-        const angle = (Math.atan2(wrist.y - c2.y, wrist.x - c2.x) * 180) / Math.PI;
-        // the gloves are drawn as a left hand; the right arm's glove is mirrored
-        g.setAttribute("transform", `translate(${wrist.x} ${wrist.y}) rotate(${angle}) scale(${scale} ${scale * (side > 0 ? -1 : 1)})`);
+        const back = (d: number) => `${target.x - dir.x * d} ${target.y - dir.y * d}`;
+        // forearm straight out of the cuff, one soft elbow, then off the side of the screen
+        const wrist = 46 * scale;
+        const elbow = wrist + h * 0.5;
+        const sway = Math.sin(now * 5 + i * 2) * h * 0.04;
+        const s = {
+          x: side > 0 ? window.innerWidth + 200 : -200,
+          y: target.y - dir.y * elbow + h * (below() ? 0.35 : 0.9) + sway,
+        };
+        const ex = target.x - dir.x * elbow;
+        const ey = target.y - dir.y * elbow;
+        const len = Math.hypot(s.x - ex, s.y - ey) || 1;
+        const round = h * 0.3;
+        const d = `M${back(wrist)}L${back(elbow - round)}Q${ex} ${ey} ${ex + ((s.x - ex) / len) * round} ${ey + ((s.y - ey) / len) * round}L${s.x} ${s.y}`;
+        [21, 18].forEach((width, k) => {
+          a.children[k].setAttribute("d", d);
+          a.children[k].setAttribute("stroke-width", String(width * scale));
+        });
+        // the gloves are drawn as a left hand; the right one is mirrored
+        g.setAttribute("transform", `translate(${back(wrist)}) rotate(${angle}) scale(${scale} ${scale * (side > 0 ? -1 : 1)})`);
         const [openHand, fist] = g.querySelectorAll<SVGGElement>("[data-pose]");
         openHand.style.display = reach.grabbing ? "none" : "";
         fist.style.display = reach.grabbing ? "" : "none";
@@ -177,7 +185,10 @@ export function LoopCarrier() {
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[35] overflow-clip">
       <svg className="absolute inset-0 size-full overflow-visible">
         {SIDES.map((side, i) => (
-          <path key={side} ref={(p) => void (arms.current[i] = p)} fill="none" stroke={INK} strokeLinecap="round" visibility="hidden" />
+          <g key={side} ref={(g) => void (arms.current[i] = g)} fill="none" visibility="hidden">
+            <path stroke={EDGE} />
+            <path stroke={INK} />
+          </g>
         ))}
       </svg>
       <div ref={loop} className="absolute left-0 top-0 origin-center text-orange will-change-transform" style={{ transform: "scale(0)" }}>
@@ -200,65 +211,60 @@ export function LoopCarrier() {
 }
 
 /*
- * Old-cartoon gloves: puffy, with a heavy outline, fat round fingers, a rolled cuff and three
- * stitch lines on the back. Drawn as a left hand, fingers pointing right, wrist at 0,0.
+ * Cartoon gloves: thin outline, puffy cuff, stubby fingers and a dot on each knuckle.
+ * Drawn as a left hand, fingers pointing right, wrist at 0,0.
  */
-type Finger = [x: number, y: number, angle: number, length: number, thick?: number];
-type GloveParts = { back: [x: number, y: number, w: number, h: number, r: number]; fingers: Finger[]; thumb: Finger; stitches: string };
+type Finger = [x: number, y: number, angle: number, length: number, tip: number, base: number];
+type GloveParts = { fingers: Finger[]; thumb: Finger; dots: Point[] };
+
+const CUFF = "M1 -17C-8 -21 -14 -13 -9 -8C-16 -5 -15 4 -9 6C-14 12 -8 20 0 17C5 22 14 18 12 11C17 7 17 -6 12 -10C14 -18 6 -22 1 -17Z";
+const PALM = "M9 -12C14 -23 30 -26 42 -21C52 -16 53 16 42 21C30 26 14 23 9 12C6 5 6 -5 9 -12Z";
 
 const OPEN: GloveParts = {
-  back: [12, -21, 36, 42, 19],
   fingers: [
-    [42, -15, -26, 30],
-    [46, -5, -8, 35],
-    [46, 6, 9, 34],
-    [42, 15, 27, 27],
+    [38, -14, -22, 31, 5.6, 5.4],
+    [42, -5, -7, 36, 5.8, 5.2],
+    [42, 5, 7, 35, 5.8, 5.2],
+    [38, 14, 21, 28, 5.4, 5.2],
   ],
-  thumb: [30, -17, -72, 25, 15],
-  stitches: "M22 -10q8 -2 15 0M21 0q8 -2 17 0M22 10q8 -2 15 0",
+  thumb: [24, -14, -62, 28, 6.2, 7],
+  dots: [{ x: 43, y: -13 }, { x: 47, y: -4.5 }, { x: 47, y: 4.5 }, { x: 43, y: 13 }],
 };
 const FIST: GloveParts = {
-  back: [12, -23, 40, 46, 20],
+  // close enough that the outlines between the fingers meet as single lines
   fingers: [
-    [38, -16.5, 0, 24, 12],
-    [41, -5.5, 0, 24, 12],
-    [41, 5.5, 0, 24, 12],
-    [38, 16.5, 0, 21, 11.5],
+    [38, -16, 2, 30, 4.4, 4.4],
+    [40, -5.4, 0, 32, 4.4, 4.4],
+    [40, 5.4, 0, 32, 4.4, 4.4],
+    [38, 16, -2, 28, 4.4, 4.4],
   ],
-  thumb: [24, -22, 10, 28, 13],
-  stitches: "M20 -10q8 -2 15 0M19 0q8 -2 17 0M20 10q8 -2 15 0",
+  thumb: [22, -15, -38, 28, 6.2, 7],
+  dots: [{ x: 43, y: -14.5 }, { x: 47, y: -5 }, { x: 47, y: 5 }, { x: 43, y: 14.5 }],
 };
 
-function Capsule({ f, ...rest }: { f: Finger } & SVGProps<SVGRectElement>) {
-  const [x, y, angle, length, thick = 14] = f;
-  return <rect x={0} y={-thick / 2} width={length} height={thick} rx={thick / 2} transform={`translate(${x} ${y}) rotate(${angle})`} {...rest} />;
-}
+const fingerPath = ([, , , l, tip, base]: Finger) =>
+  `M0 ${-base}C${l * 0.35} ${-base} ${l * 0.5} ${-tip} ${l - tip} ${-tip}A${tip} ${tip} 0 0 1 ${l - tip} ${tip}C${l * 0.5} ${tip} ${l * 0.35} ${base} 0 ${base}Z`;
 
-/** One heavy outline round the whole glove, outlined fingers so each one reads, then the back, thumb and cuff on top. */
 function Glove({ parts }: { parts: GloveParts }) {
-  const [x, y, w, h, r] = parts.back;
-  const line = { stroke: INK, strokeWidth: 3.2, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
-  const cuff = <rect x="-6" y="-17" width="16" height="34" rx="8" />;
-  return (
-    <g>
-      <g fill={INK} stroke={INK} strokeWidth="8" strokeLinejoin="round">
-        <rect x={x} y={y} width={w} height={h} rx={r} />
-        {parts.fingers.map((f, i) => (
-          <Capsule key={i} f={f} />
-        ))}
-        <Capsule f={parts.thumb} />
-        {cuff}
-      </g>
-      {parts.fingers.map((f, i) => (
-        <Capsule key={i} f={f} fill="#fff" {...line} />
+  const shape = (
+    <>
+      <path d={PALM} />
+      {[parts.thumb, ...parts.fingers].map((f, i) => (
+        <path key={i} d={fingerPath(f)} transform={`translate(${f[0]} ${f[1]}) rotate(${f[2]})`} />
       ))}
-      <rect x={x} y={y} width={w} height={h} rx={r} fill="#fff" />
-      <Capsule f={parts.thumb} fill="#fff" {...line} />
-      <path d={parts.stitches} fill="none" {...line} strokeWidth="2.6" />
-      <g fill="#fff" {...line}>
-        {cuff}
+    </>
+  );
+  return (
+    <g strokeLinejoin="round">
+      <path d={CUFF} fill="#fff" stroke={INK} strokeWidth="2.4" />
+      {/* the same shape twice, dark then white, leaves one clean outline */}
+      <g fill={INK} stroke={INK} strokeWidth="4.8">
+        {shape}
       </g>
-      <path d="M2 -15q3 15 0 30" fill="none" {...line} strokeWidth="2.6" />
+      <g fill="#fff">{shape}</g>
+      {parts.dots.map((d) => (
+        <circle key={d.y} cx={d.x} cy={d.y} r="1.3" fill={INK} />
+      ))}
     </g>
   );
 }

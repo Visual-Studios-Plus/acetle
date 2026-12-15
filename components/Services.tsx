@@ -75,7 +75,7 @@ export function Services() {
                   width={1200}
                   height={800}
                   sizes="(min-width: 768px) 32vw, 92vw"
-                  className="w-full rounded-tl-2xl transition-transform duration-500 ease-[cubic-bezier(.2,1.3,.4,1)] motion-safe:group-hover:-translate-x-2 motion-safe:group-hover:-translate-y-5"
+                  className="aspect-[3/2] w-full rounded-tl-2xl object-cover object-left-top transition-transform duration-500 ease-[cubic-bezier(.2,1.3,.4,1)] motion-safe:group-hover:-translate-x-2 motion-safe:group-hover:-translate-y-5"
                 />
               </span>
             </Link>

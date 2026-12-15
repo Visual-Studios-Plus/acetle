@@ -46,7 +46,7 @@ export function ServiceDetails() {
               </h2>
               <p className="lead mt-4 max-w-[34ch]">{s.line}</p>
               <div data-shot className="mt-8 max-w-[calc(44svh*1.5)] overflow-hidden rounded-[26px]">
-                <Image src={s.image} alt="" width={1200} height={800} sizes="(min-width: 1024px) 42vw, 92vw" className="w-full" />
+                <Image src={s.image} alt="" width={1200} height={800} sizes="(min-width: 1024px) 42vw, 92vw" className="aspect-[3/2] w-full object-cover object-left-top" />
               </div>
             </div>
             <div>

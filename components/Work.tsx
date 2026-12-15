@@ -1,60 +1,56 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { useLenis } from "lenis/react";
-import { projects as all, type Project } from "@/lib/site";
-import { DESKTOP, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { projects, type Project } from "@/lib/site";
+import { gsap, MOTION, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { ProjectDialog } from "./ProjectDialog";
 
-// The row shows the first five; reorder the list in lib/site.ts to change which.
-const projects = all.slice(0, 5);
-
-const tilt = [-3, 2.5, -2.5, 3, -2, 2.5];
-const drop = [22, -4, 16, -8, 20, 0];
+// The first ten, five to a row. Reorder the list in lib/site.ts to change which show.
+const PER_ROW = 5;
+const rows = [projects.slice(0, PER_ROW), projects.slice(PER_ROW, PER_ROW * 2)];
 
 export function Work() {
   const root = useRef<HTMLElement>(null);
-  const track = useRef<HTMLUListElement>(null);
   const trigger = useRef<ScrollTrigger | null>(null);
   const lenis = useLenis();
-  const [active, setActive] = useState(0);
   const [open, setOpen] = useState<{ project: Project; from: HTMLElement } | null>(null);
 
   useGSAP(
     () => {
-      gsap.matchMedia().add(DESKTOP, () => {
-        const row = track.current!;
-        const distance = () => Math.max(1, row.scrollWidth - window.innerWidth); // very wide screens fit the whole row
-        const lean = gsap.quickTo(row, "skewX", { duration: 0.5, ease: "power3.out" });
+      gsap.matchMedia().add(MOTION, () => {
+        const [top, bottom] = gsap.utils.toArray<HTMLElement>("[data-row]");
+        const spare = (row: HTMLElement) => Math.max(0, row.scrollWidth - window.innerWidth);
+        const lean = [top, bottom].map((row) => gsap.quickTo(row, "skewX", { duration: 0.5, ease: "power3.out" }));
 
+        // The section holds still while the top row runs left and the bottom row runs right.
         const tl = gsap.timeline({
           defaults: { ease: "none", duration: 1 },
           scrollTrigger: {
             trigger: root.current,
             pin: true,
             start: "top top",
-            end: () => "+=" + distance(),
+            end: () => "+=" + Math.max(spare(top), window.innerHeight * 0.8),
             scrub: 0.4,
             invalidateOnRefresh: true,
             onUpdate: (s) => {
-              setActive(Math.round(s.progress * (projects.length - 1)));
-              lean(gsap.utils.clamp(-7, 7, s.getVelocity() / -350));
+              const skew = gsap.utils.clamp(-6, 6, s.getVelocity() / -350);
+              lean[0](skew);
+              lean[1](-skew);
             },
-            onScrubComplete: () => lean(0),
+            onScrubComplete: () => lean.forEach((to) => to(0)),
           },
         });
-        tl.to(row, { x: () => -distance() }, 0)
-          .to("[data-top]", { xPercent: -9 }, 0)
-          .to("[data-front]", { xPercent: 4 }, 0);
+        tl.fromTo(top, { x: 0 }, { x: () => -spare(top) }, 0).fromTo(bottom, { x: () => -spare(bottom) }, { x: 0 }, 0);
         trigger.current = tl.scrollTrigger!;
 
         // the cards are dealt in as the section arrives
         gsap.from("[data-card]", {
-          y: 260,
-          rotation: 14,
-          stagger: 0.08,
-          duration: 0.9,
+          y: 200,
+          rotation: 10,
+          stagger: 0.05,
+          duration: 0.8,
           ease: "back.out(1.3)",
           scrollTrigger: { trigger: root.current, start: "top 55%" },
         });
@@ -66,16 +62,17 @@ export function Work() {
     { scope: root },
   );
 
-  // Tabbing to a card scrolls the pinned row to it.
-  const reveal = (i: number) => {
+  // Tabbing to a card scrolls the page to where that card is on screen.
+  const reveal = (row: number, i: number) => {
     const s = trigger.current;
-    if (s) lenis?.scrollTo(s.start + ((s.end - s.start) * i) / (projects.length - 1), { duration: 0.6 });
+    const along = i / (PER_ROW - 1);
+    if (s) lenis?.scrollTo(s.start + (s.end - s.start) * (row ? 1 - along : along), { duration: 0.6 });
   };
 
   const onKey = (e: KeyboardEvent) => {
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!step) return;
-    const cards = [...track.current!.querySelectorAll("button")];
+    const cards = [...e.currentTarget.querySelectorAll("button")];
     const next = cards[cards.indexOf(document.activeElement as HTMLButtonElement) + step];
     if (next) {
       e.preventDefault();
@@ -83,66 +80,51 @@ export function Work() {
     }
   };
 
-  const now = projects[active];
-
   return (
     <section
       ref={root}
       id="work"
       tabIndex={-1}
       aria-labelledby="work-title"
-      className="relative overflow-clip bg-ink text-white outline-none lg:motion-safe:flex lg:motion-safe:h-svh lg:motion-safe:items-center"
+      className="relative flex min-h-svh flex-col justify-center gap-[2.6svh] overflow-clip bg-ink pb-[3svh] pt-20 text-white outline-none lg:pt-[12svh]"
     >
-      <div className="stage py-24 lg:py-0">
-        <div data-perch data-rot="8" className="absolute right-5 top-8 aspect-[50.1/30] w-[24vw] lg:left-1150 lg:right-auto lg:top-110 lg:w-280" />
-        <h2 id="work-title" className="big px-5 text-[20vw] lg:px-0">
-          <span data-top className="block lg:absolute lg:left-74 lg:top-130 lg:text-[length:calc(var(--u)*250)]">
-            Made for{" "}
-          </span>
-          <span data-front className="pointer-events-none relative z-20 block lg:absolute lg:right-84 lg:top-586 lg:text-[length:calc(var(--u)*280)] lg:motion-reduce:top-735 lg:motion-reduce:text-[length:calc(var(--u)*170)]">
-            business
-          </span>
+      <div className="flex items-center justify-between gap-4 px-5 pb-[1svh] lg:px-[5.25vw]">
+        <h2 id="work-title" className="big text-[min(17vw,13svh)] lg:text-[min(9.4vw,16svh)]">
+          Made for <br className="lg:hidden" />
+          business
         </h2>
+        <div data-perch data-rot="8" className="aspect-[50.1/30] w-[min(22vw,24svh)] shrink-0 lg:w-[min(14vw,26svh)]" />
+      </div>
 
-        <ul
-          ref={track}
-          onKeyDown={onKey}
-          className="no-bar relative z-10 mt-10 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 lg:absolute lg:left-[calc((var(--u)*1600-100vw)/2)] lg:top-292 lg:mt-0 lg:w-[100vw] lg:scroll-px-84 lg:gap-24 lg:px-84 lg:py-30 lg:motion-safe:w-max lg:motion-safe:snap-none lg:motion-safe:overflow-visible"
-        >
-          {projects.map((p, i) => (
-            <li
-              key={p.id}
-              className="w-[78vw] max-w-md shrink-0 snap-start lg:w-480 lg:max-w-none"
-              style={{ "--tilt": `${tilt[i % 6]}deg`, "--drop": drop[i % 6] } as CSSProperties}
-            >
-              <div data-card>
+      {/* both rows lie on one gently angled plane */}
+      <div className="flex flex-col gap-[2.6svh] [transform:perspective(1400px)_rotateX(8deg)_rotateY(-12deg)_rotateZ(2deg)]">
+        {rows.map((row, r) => (
+          <ul
+            key={r}
+            data-row
+            onKeyDown={onKey}
+            aria-label={r ? "More websites" : "Websites"}
+            className="no-bar flex w-max gap-4 px-5 motion-reduce:w-full motion-reduce:overflow-x-auto lg:gap-6 lg:px-[5.25vw]"
+          >
+            {row.map((p, i) => (
+              <li key={p.id} data-card className="w-[min(62vw,42svh)] shrink-0">
                 <button
                   type="button"
                   aria-label={`Open ${p.name}: ${p.line}`}
-                  onFocus={(e) => e.currentTarget.matches(":focus-visible") && reveal(i)}
+                  onFocus={(e) => e.currentTarget.matches(":focus-visible") && reveal(r, i)}
                   onClick={(e) => setOpen({ project: p, from: e.currentTarget })}
-                  className="block w-full cursor-pointer overflow-hidden rounded-[22px] transition-[translate,rotate,scale] duration-300 ease-[cubic-bezier(.2,1.3,.4,1)] lg:rounded-[calc(var(--u)*26)] lg:motion-safe:translate-y-[calc(var(--drop)*var(--u))] lg:motion-safe:rotate-(--tilt) lg:motion-safe:hover:rotate-0 lg:motion-safe:hover:scale-[1.04]"
+                  className="relative block w-full cursor-pointer overflow-hidden rounded-[18px] transition-[scale] duration-300 ease-[cubic-bezier(.2,1.3,.4,1)] motion-safe:hover:scale-[1.03] lg:rounded-[24px]"
                 >
-                  <Image src={p.image} alt="" width={1200} height={800} sizes="(min-width: 1024px) 34vw, 78vw" className="aspect-[3/2] w-full object-cover object-top" draggable={false} />
+                  <Image src={p.image} alt="" width={1200} height={800} sizes="(min-width: 1024px) 30vw, 62vw" className="aspect-[3/2] w-full object-cover object-top" draggable={false} />
+                  <span className="absolute bottom-2.5 left-2.5 rounded-full bg-ink px-3.5 py-1.5 text-sm font-semibold leading-tight lg:bottom-3 lg:left-3 lg:text-base">
+                    {p.name}
+                    {p.concept && " (concept)"}
+                  </span>
                 </button>
-              </div>
-              <p className="mt-[16px] text-[1.0625rem] leading-snug lg:motion-safe:hidden">
-                <b className="text-xl">{p.name}</b>
-                {p.concept && <span className="ml-[8px] rounded-full bg-ink-2 px-[10px] py-[4px] text-sm">Concept</span>}
-                <br />
-                {p.line}
-              </p>
-            </li>
-          ))}
-        </ul>
-
-        <div aria-hidden="true" className="hidden lg:absolute lg:bottom-40 lg:left-84 lg:w-340 lg:motion-safe:block">
-          <p className="text-[length:max(1.25rem,calc(var(--u)*28))] font-bold tracking-[-.02em]">
-            {now.name}
-            {now.concept && <span className="ml-[10px] rounded-full bg-ink-2 px-[10px] py-[4px] align-middle text-sm font-medium tracking-normal">Concept</span>}
-          </p>
-          <p className="text-[length:max(1rem,calc(var(--u)*21))] leading-snug">{now.line}</p>
-        </div>
+              </li>
+            ))}
+          </ul>
+        ))}
       </div>
 
       {open && <ProjectDialog {...open} onClosed={() => setOpen(null)} />}

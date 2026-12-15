@@ -84,7 +84,8 @@ export function LoopCarrier() {
       }
 
       if (still || t >= 1 || i === 0) {
-        const b = boxOf(perches[i]);
+        // without motion there is no carry, so it switches once the next section is well in view
+        const b = boxOf(perches[still && t < 0.5 ? i - 1 : i]);
         if (!still) {
           b.y += Math.sin(now * 2) * b.w * 0.015;
           b.r += Math.sin(now * 1.3) * 2;
